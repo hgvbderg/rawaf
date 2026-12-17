@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>غرف المشاهدة والشات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.11), transparent 42%),
+                 radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.09), transparent 45%);
+      --surface: rgba(20, 27, 40, 0.92);
+      --surface-2: rgba(31, 41, 61, 0.94);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f6fb;
+      --muted: #9aa8be;
+      --accent: #38bdf8;
+      --accent-hover: #5ac8fa;
+      --accent-text: #05111a;
+      --my-msg: rgba(37, 99, 235, 0.78);
+      --peer-msg: rgba(30, 41, 59, 0.72);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 24px;
+      background: rgba(15, 20, 31, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .room-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .room-title::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 5px 13px;
+      border-radius: 999px;
+    }
+
+    /* الصفحة الرئيسية بالنص */
+    .home-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+    }
+
+    .home-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 30px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      text-align: center;
+    }
+
+    .home-hero h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .home-hero p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: right;
+    }
+
+    .field-group label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .center-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .create-main-btn {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 0.98rem;
+    }
+
+    .join-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .join-row .code-input {
+      flex: 1;
+      min-width: 140px;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-align: center;
+    }
+
+    /* داخل الروم */
+    .room-screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    body.in-room .home-screen { display: none; }
+    body.in-room .room-screen { display: flex; }
+    body:not(.in-room) .room-only-badge { display: none; }
+
+    .lobby-bar {
+      max-width: 1280px;
+      width: 100%;
+      margin: 16px auto 0;
+      padding: 0 18px;
+    }
+
+    .lobby-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .lobby-left, .lobby-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 { font-size: 1.05rem; font-weight: 700; }
+
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .player-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row-input { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    input[type="text"], input[type="url"] {
+      flex: 1;
+      min-width: 140px;
+      background: rgba(10, 14, 23, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #070a10;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+    }
+
+    .video-stage iframe,
+    .video-stage > div#ytPlayerMount {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--accent); color: var(--accent-text); }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: rgba(51, 65, 92, 0.95);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .hint { font-size: 0.83rem; color: var(--muted); }
+
+    .chat-box {
+      flex: 1;
+      min-height: 310px;
+      max-height: 470px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 4px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      word-wrap: break-word;
+    }
+
+    .msg.me {
+      align-self: flex-start;
+      background: var(--my-msg);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.peer {
+      align-self: flex-end;
+      background: var(--peer-msg);
+      border-bottom-left-radius: 4px;
+    }
+
+    .sys-msg {
+      align-self: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .msg-meta { font-size: 0.74rem; opacity: 0.85; margin-bottom: 3px; font-weight: 600; }
+    .chat-form { display: flex; gap: 8px; }
+
+    /* وضع المشاهدة الكبير + الشات الشفاف القابل للإخفاء */
+    .floating-controls {
+      display: none;
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 60;
+      gap: 8px;
+    }
+
+    .overlay-chat {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 14px;
+      bottom: 14px;
+      width: min(370px, calc(100vw - 28px));
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 6px;
+      z-index: 55;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .overlay-chat > * { pointer-events: auto; }
+    .overlay-chat .chat-box { max-height: none; flex: 1; scrollbar-width: none; }
+    .overlay-chat .chat-box::-webkit-scrollbar { display: none; }
+    .overlay-chat .msg, .overlay-chat .sys-msg { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95); }
+    .overlay-chat .chat-form input {
+      background: rgba(15, 19, 26, 0.65);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .overlay-chat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+
+    body.big-mode { overflow: hidden; }
+    body.big-mode .video-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      aspect-ratio: auto;
+      border: none;
+      border-radius: 0;
+      z-index: 40;
+    }
+    body.big-mode .floating-controls { display: flex; }
+    body.big-mode .overlay-chat.open { display: flex; }
+
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: 1fr; padding: 14px; }
+      header { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div id="brandHomeLink" class="room-title">غرف المشاهدة والشات</div>
+    <div class="badges">
+      <span id="roomCodeBadge" class="badge room-only-badge">الروم: ...</span>
+      <span id="roomElapsedBadge" class="badge room-only-badge">مدة الروم: 00:00:00</span>
+      <span id="usersCountBadge" class="badge room-only-badge">المتواجدون: 1</span>
+      <span id="statusBadge" class="badge">جاري الاتصال...</span>
+    </div>
+  </header>
+
+  <!-- الصفحة الرئيسية في المنتصف -->
+  <section class="home-screen">
+    <div class="home-card">
+      <div class="home-hero">
+        <h1>ارحب</h1>
+        <p>ملاحظة هذا الموقع من تطوير رواف العنزي وتحياتي.</p>
+      </div>
+
+      <div class="field-group">
+        <label for="homeNameInput">اسمك</label>
+        <input id="homeNameInput" type="text" placeholder="اكتب اسمك..." maxlength="24" />
+      </div>
+
+      <div class="center-choices">
+        <button id="homeCreateBtn" class="btn-primary create-main-btn" type="button">إنشاء روم</button>
+
+        <div class="join-row">
+          <input id="homeCodeInput" class="code-input" type="text" placeholder="كود الروم" maxlength="16" />
+          <button id="homeConfirmJoinBtn" class="btn-secondary" type="button">دخول روم بكود</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- داخل الروم -->
+  <div class="room-screen">
+    <div class="lobby-bar">
+      <div class="lobby-card">
+        <div class="lobby-left">
+          <button id="backHomeBtn" class="btn-secondary" type="button">الرئيسية</button>
+          <span id="currentUserLabel" class="hint">الاسم: ضيف</span>
+        </div>
+        <div class="lobby-right">
+          <button id="createRoomBtn" class="btn-primary" type="button">إنشاء روم</button>
+          <button id="copyLinkBtn" class="btn-secondary" type="button">نسخ رابط الروم</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="floating-controls">
+      <button id="toggleOverlayBtn" class="btn-primary" type="button">إظهار / إخفاء الشات</button>
+      <button id="exitBigModeBtn" class="btn-secondary" type="button">تصغير الشاشة</button>
+    </div>
+
+    <aside id="overlayChat" class="overlay-chat">
+      <div class="overlay-chat-head">
+        <span>شات الروم</span>
+        <button id="closeOverlayBtn" class="btn-secondary" type="button" style="padding:5px 10px;font-size:0.8rem;">إخفاء</button>
+      </div>
+      <div id="overlayChatBox" class="chat-box"></div>
+      <form id="overlayChatForm" class="chat-form">
+        <input id="overlayChatInput" type="text" placeholder="اكتب رسالتك هنا..." maxlength="400" autocomplete="off" />
+        <button class="btn-primary" type="submit">إرسال</button>
+      </form>
+    </aside>
+
+    <main class="workspace">
+      <section class="card player-card">
+        <div class="player-header">
+          <h2>تابع اللي تبي</h2>
+          <div class="player-actions">
+            <button id="syncNowBtn" class="btn-secondary" type="button">مزامنة الآن</button>
+            <button id="enterBigModeBtn" class="btn-secondary" type="button">تكبير + شات عائم</button>
+          </div>
+        </div>
+        <div class="row-input">
+          <input id="ytUrlInput" type="url" placeholder="حط رابط فيديو يوتيوب هنا (youtube.com/watch?v=... أو youtu.be/...)" />
+          <button id="loadYtBtn" class="btn-primary" type="button">عرض المقطع</button>
+        </div>
+        <div class="video-stage">
+          <div id="emptyState" class="empty-state">الصق رابط يوتيوب واضغط «عرض المقطع» ليظهر لأعضاء هذا الروم</div>
+          <div id="ytPlayerMount"></div>
+        </div>
+        <p class="hint">
+          ملاحظة: هذا الموقع من تطوير رواف.
+        </p>
+      </section>
+
+      <section class="card sidebar-chat-card">
+        <h2>الشات المباشر</h2>
+        <div id="chatBox" class="chat-box"></div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" type="text" placeholder="اكتب رسالتك هنا..." maxlength="400" autocomplete="off" />
+          <button class="btn-primary" type="submit">إرسال</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    const socket = io();
+    const statusBadge = document.getElementById("statusBadge");
+    const roomCodeBadge = document.getElementById("roomCodeBadge");
+    const roomElapsedBadge = document.getElementById("roomElapsedBadge");
+    const usersCountBadge = document.getElementById("usersCountBadge");
+
+    const brandHomeLink = document.getElementById("brandHomeLink");
+    const homeNameInput = document.getElementById("homeNameInput");
+    const homeCreateBtn = document.getElementById("homeCreateBtn");
+    const homeCodeInput = document.getElementById("homeCodeInput");
+    const homeConfirmJoinBtn = document.getElementById("homeConfirmJoinBtn");
+
+    const backHomeBtn = document.getElementById("backHomeBtn");
+    const currentUserLabel = document.getElementById("currentUserLabel");
+    const createRoomBtn = document.getElementById("createRoomBtn");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+
+    const syncNowBtn = document.getElementById("syncNowBtn");
+    const ytUrlInput = document.getElementById("ytUrlInput");
+    const loadYtBtn = document.getElementById("loadYtBtn");
+    const emptyState = document.getElementById("emptyState");
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+
+    const enterBigModeBtn = document.getElementById("enterBigModeBtn");
+    const exitBigModeBtn = document.getElementById("exitBigModeBtn");
+    const toggleOverlayBtn = document.getElementById("toggleOverlayBtn");
+    const closeOverlayBtn = document.getElementById("closeOverlayBtn");
+    const overlayChat = document.getElementById("overlayChat");
+    const overlayChatBox = document.getElementById("overlayChatBox");
+    const overlayChatForm = document.getElementById("overlayChatForm");
+    const overlayChatInput = document.getElementById("overlayChatInput");
+
+    let ytPlayer = null;
+    let ytReady = false;
+    let currentVideoId = null;
+    let pendingState = null;
+    let isApplyingRemoteState = false;
+    let lastLocalTime = 0;
+
+    let activeRoom = null;
+    let roomCreatedAt = null;
+
+    function getUserName() {
+      const val = (homeNameInput.value || "").trim();
+      return val || "ضيف";
+    }
+
+    function formatElapsed(createdTimestamp) {
+      if (!createdTimestamp) return "00:00:00";
+      const totalSec = Math.max(0, Math.floor((Date.now() - createdTimestamp) / 1000));
+      const hours = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const minutes = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const seconds = String(totalSec % 60).padStart(2, "0");
+      return `${hours}:${minutes}:${seconds}`;
+    }
+
+    setInterval(() => {
+      if (activeRoom && roomCreatedAt) {
+        roomElapsedBadge.textContent = `مدة الروم: ${formatElapsed(roomCreatedAt)}`;
+      }
+    }, 1000);
+
+    function showHome() {
+      exitBigMode();
+      activeRoom = null;
+      roomCreatedAt = null;
+      document.body.classList.remove("in-room");
+      const url = new URL(window.location.href);
+      url.searchParams.delete("room");
+      window.history.replaceState({}, "", url);
+    }
+
+    function enterBigMode() {
+      document.body.classList.add("big-mode");
+      overlayChat.classList.remove("open");
+    }
+    function exitBigMode() {
+      document.body.classList.remove("big-mode");
+      overlayChat.classList.remove("open");
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    enterBigModeBtn.addEventListener("click", enterBigMode);
+    exitBigModeBtn.addEventListener("click", exitBigMode);
+    toggleOverlayBtn.addEventListener("click", () => {
+      overlayChat.classList.toggle("open");
+      if (overlayChat.classList.contains("open")) overlayChatBox.scrollTop = overlayChatBox.scrollHeight;
+    });
+    closeOverlayBtn.addEventListener("click", () => overlayChat.classList.remove("open"));
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key.toLowerCase() === "c" && document.body.classList.contains("big-mode")) {
+        overlayChat.classList.toggle("open");
+      }
+    });
+
+    function generateRandomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function cleanCode(raw) {
+      return String(raw || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 16);
+    }
+
+    function extractYouTubeId(rawUrl) {
+      try {
+        const u = new URL(rawUrl.trim());
+        if (u.hostname.includes("youtu.be")) {
+          return u.pathname.replace("/", "").split("/")[0] || null;
+        }
+        if (u.hostname.includes("youtube.com")) {
+          if (u.searchParams.get("v")) return u.searchParams.get("v");
+          const parts = u.pathname.split("/").filter(Boolean);
+          const idx = parts.findIndex((p) => p === "embed" || p === "shorts" || p === "live");
+          if (idx !== -1 && parts[idx + 1]) return parts[idx + 1];
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    function applyPlayerState({ trackUrl, currentTime = 0, isPlaying = false }) {
+      const vid = extractYouTubeId(trackUrl || "");
+      if (!vid) return;
+
+      if (!ytReady || !ytPlayer) {
+        pendingState = { trackUrl, currentTime, isPlaying };
+        return;
+      }
+
+      isApplyingRemoteState = true;
+      emptyState.style.display = "none";
+
+      if (currentVideoId !== vid) {
+        currentVideoId = vid;
+        if (isPlaying) {
+          ytPlayer.loadVideoById({ videoId: vid, startSeconds: currentTime || 0 });
+        } else {
+          ytPlayer.cueVideoById({ videoId: vid, startSeconds: currentTime || 0 });
+        }
+      } else {
+        const nowSec = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
+        if (typeof currentTime === "number" && Math.abs(nowSec - currentTime) > 1.5) {
+          ytPlayer.seekTo(currentTime, true);
+        }
+        if (isPlaying) {
+          ytPlayer.playVideo();
+        } else {
+          ytPlayer.pauseVideo();
+        }
+      }
+
+      setTimeout(() => {
+        isApplyingRemoteState = false;
+      }, 600);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player("ytPlayerMount", {
+        height: "100%",
+        width: "100%",
+        playerVars: { rel: 0, playsinline: 1 },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            if (pendingState) {
+              const s = pendingState;
+              pendingState = null;
+              applyPlayerState(s);
+            }
+          },
+          onStateChange: (event) => {
+            if (!ytPlayer || isApplyingRemoteState || !currentVideoId) return;
+            const sec = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
+            lastLocalTime = sec;
+
+            if (event.data === YT.PlayerState.PLAYING) {
+              socket.emit("player_action", {
+                trackUrl: ytUrlInput.value.trim(),
+                currentTime: sec,
+                isPlaying: true
+              });
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              socket.emit("player_action", {
+                trackUrl: ytUrlInput.value.trim(),
+                currentTime: sec,
+                isPlaying: false
+              });
+            }
+          }
+        }
+      });
+    };
+
+    setInterval(() => {
+      if (!ytReady || !ytPlayer || isApplyingRemoteState || !currentVideoId) return;
+      if (typeof ytPlayer.getCurrentTime !== "function" || typeof ytPlayer.getPlayerState !== "function") return;
+      const nowSec = ytPlayer.getCurrentTime();
+      const state = ytPlayer.getPlayerState();
+      const expectedSec = state === YT.PlayerState.PLAYING ? lastLocalTime + 1.2 : lastLocalTime;
+      if (Math.abs(nowSec - expectedSec) > 2.2) {
+        socket.emit("player_action", {
+          trackUrl: ytUrlInput.value.trim(),
+          currentTime: nowSec,
+          isPlaying: state === YT.PlayerState.PLAYING
+        });
+      }
+      lastLocalTime = nowSec;
+    }, 1000);
+
+    function openRoom(code) {
+      const target = cleanCode(code);
+      if (!target) {
+        alert("أدخل كود روم صحيح.");
+        return;
+      }
+
+      activeRoom = target;
+      document.body.classList.add("in-room");
+      currentUserLabel.textContent = `الاسم: ${getUserName()}`;
+
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", target);
+      window.history.replaceState({}, "", url);
+
+      chatBox.innerHTML = "";
+      overlayChatBox.innerHTML = "";
+      emptyState.style.display = "flex";
+      ytUrlInput.value = "";
+      currentVideoId = null;
+
+      socket.emit("join_room", {
+        roomCode: target,
+        sender: getUserName()
+      });
+    }
+
+    homeCreateBtn.addEventListener("click", () => openRoom(generateRandomCode()));
+    homeConfirmJoinBtn.addEventListener("click", () => openRoom(homeCodeInput.value));
+    homeCodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        openRoom(homeCodeInput.value);
+      }
+    });
+
+    createRoomBtn.addEventListener("click", () => openRoom(generateRandomCode()));
+    backHomeBtn.addEventListener("click", showHome);
+    brandHomeLink.addEventListener("click", () => {
+      if (activeRoom) showHome();
+    });
+
+    socket.on("connect", () => {
+      statusBadge.textContent = "متصل بالخادم";
+      const fromUrl = cleanCode(new URLSearchParams(window.location.search).get("room"));
+      if (fromUrl) {
+        openRoom(fromUrl);
+      }
+    });
+
+    socket.on("disconnect", () => {
+      statusBadge.textContent = "انقطع الاتصال";
+    });
+
+    socket.on("joined_room", ({ roomCode, createdAt, state }) => {
+      activeRoom = roomCode;
+      roomCreatedAt = createdAt || Date.now();
+      roomCodeBadge.textContent = `الروم: ${roomCode}`;
+      roomElapsedBadge.textContent = `مدة الروم: ${formatElapsed(roomCreatedAt)}`;
+      if (state && state.trackUrl) {
+        ytUrlInput.value = state.trackUrl;
+        applyPlayerState(state);
+      }
+    });
+
+    socket.on("room_users", ({ count }) => {
+      usersCountBadge.textContent = `المتواجدون: ${count || 1}`;
+    });
+
+    syncNowBtn.addEventListener("click", () => socket.emit("request_sync"));
+
+    copyLinkBtn.addEventListener("click", async () => {
+      if (!activeRoom) return;
+      const shareUrl = `${window.location.origin}/?room=${encodeURIComponent(activeRoom)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copyLinkBtn.textContent = "تم النسخ ✓";
+        setTimeout(() => { copyLinkBtn.textContent = "نسخ رابط الروم"; }, 1600);
+      } catch {
+        prompt("انسخ رابط الروم:", shareUrl);
+      }
+    });
+
+    loadYtBtn.addEventListener("click", () => {
+      const url = ytUrlInput.value.trim();
+      const vid = extractYouTubeId(url);
+      if (!vid) {
+        alert("تأكد من أن الرابط رابط فيديو يوتيوب صحيح.");
+        return;
+      }
+      applyPlayerState({ trackUrl: url, currentTime: 0, isPlaying: true });
+      socket.emit("player_action", { trackUrl: url, currentTime: 0, isPlaying: true });
+    });
+
+    function buildMessageElement({ id, sender, text, time }) {
+      const wrap = document.createElement("div");
+      const isMe = id && id.endsWith("-" + socket.id?.slice(0, 4));
+      wrap.className = "msg " + (isMe ? "me" : "peer");
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = `${sender} • ${time || ""}`;
+      const body = document.createElement("div");
+      body.textContent = text;
+      wrap.appendChild(meta);
+      wrap.appendChild(body);
+      return wrap;
+    }
+
+    function appendMessage(payload) {
+      const el1 = buildMessageElement(payload);
+      const el2 = buildMessageElement(payload);
+      chatBox.appendChild(el1);
+      overlayChatBox.appendChild(el2);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      overlayChatBox.scrollTop = overlayChatBox.scrollHeight;
+    }
+
+    function appendSystemMessage({ text, time }) {
+      const label = `${text} • ${time || ""}`;
+      const el1 = document.createElement("div");
+      el1.className = "sys-msg";
+      el1.textContent = label;
+      const el2 = document.createElement("div");
+      el2.className = "sys-msg";
+      el2.textContent = label;
+      chatBox.appendChild(el1);
+      overlayChatBox.appendChild(el2);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      overlayChatBox.scrollTop = overlayChatBox.scrollHeight;
+    }
+
+    function sendChat(inputEl) {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      socket.emit("chat_message", { sender: getUserName(), text });
+      inputEl.value = "";
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendChat(chatInput);
+    });
+
+    overlayChatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendChat(overlayChatInput);
+    });
+
+    socket.on("chat_message", appendMessage);
+    socket.on("system_message", appendSystemMessage);
+
+    socket.on("sync_state", (state) => {
+      if (state && state.trackUrl) {
+        ytUrlInput.value = state.trackUrl;
+        applyPlayerState(state);
+      }
+    });
+  </script>
+</body>
+</html>

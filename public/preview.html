@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معاينة أشكال الواجهة</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: #0b0f17;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .switcher {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #111827;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding: 12px 18px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .switcher span { font-size: 0.9rem; font-weight: 700; color: #38bdf8; margin-left: 8px; }
+    .switcher button {
+      background: #1f2937;
+      color: #f1f5f9;
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .switcher button.active {
+      background: #38bdf8;
+      color: #06131c;
+      border-color: transparent;
+    }
+
+    .demo-wrap { max-width: 1260px; margin: 18px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+    .box { background: #141b29; border: 1px solid rgba(255,255,255,0.09); border-radius: 16px; padding: 16px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill { background: rgba(56,189,248,0.14); color: #38bdf8; padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .controls-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .fake-input { background: #0b0f17; border: 1px solid rgba(255,255,255,0.1); color: #94a3b8; padding: 9px 12px; border-radius: 10px; font-size: 0.86rem; flex: 1; min-width: 140px; }
+    .fake-btn { background: #38bdf8; color: #06131c; padding: 9px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; }
+    .fake-btn.sec { background: #1f2937; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); }
+
+    .grid-area { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+    .video-mock { aspect-ratio: 16/9; background: #070a10; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.95rem; margin-top: 10px; }
+    .chat-mock { min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .msgs-mock { display: flex; flex-direction: column; gap: 8px; }
+    .m-item { padding: 9px 12px; border-radius: 11px; font-size: 0.86rem; max-width: 82%; }
+    .m-me { background: #1d4ed8; align-self: flex-start; }
+    .m-peer { background: #232c3d; align-self: flex-end; }
+
+    /* شكل 2: بطاقات عائمة عصرية */
+    body.layout-2 .box { border-radius: 22px; background: #172033; box-shadow: 0 12px 28px rgba(0,0,0,0.35); }
+    body.layout-2 .grid-area { gap: 20px; }
+
+    /* شكل 3: تركيز ومختصر */
+    body.layout-3 .demo-wrap { max-width: 1340px; margin: 10px auto; gap: 10px; }
+    body.layout-3 .box { padding: 12px; border-radius: 12px; }
+    body.layout-3 .grid-area { grid-template-columns: 1.85fr 0.85fr; gap: 12px; }
+    body.layout-3 .chat-mock { min-height: 240px; }
+
+    /* شكل 4: جلسة وشات بارز */
+    body.layout-4 .grid-area { grid-template-columns: 1.15fr 1.15fr; }
+    body.layout-4 .box { border-color: rgba(56,189,248,0.22); }
+
+    @media (max-width: 860px) {
+      .grid-area { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="switcher">
+    <span>اختر شكل للمعاينة:</span>
+    <button class="active" data-layout="1">1. سينمائي كلاسيكي</button>
+    <button data-layout="2">2. بطاقات عصرية</button>
+    <button data-layout="3">3. مختصر ومكبر</button>
+    <button data-layout="4">4. شات بارز متوازن</button>
+  </div>
+
+  <div class="demo-wrap">
+    <div class="box">
+      <div class="top-bar">
+        <strong>اسم الغرفة / العنوان</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="pill">الروم: ABC123</span>
+          <span class="pill">المتواجدون: 2</span>
+        </div>
+      </div>
+      <div class="controls-row">
+        <div class="fake-input">اسمك</div>
+        <div class="fake-input" style="max-width:140px;">ABC123</div>
+        <div class="fake-btn sec">دخول بالكود</div>
+        <div class="fake-btn">إنشاء روم</div>
+        <div class="fake-btn sec">نسخ الرابط</div>
+      </div>
+    </div>
+
+    <div class="grid-area">
+      <div class="box">
+        <div class="top-bar">
+          <strong>قسم الفيديو</strong>
+          <div style="display:flex;gap:6px;">
+            <span class="fake-btn sec">مزامنة الآن</span>
+            <span class="fake-btn sec">تكبير + شات عائم</span>
+          </div>
+        </div>
+        <div class="controls-row">
+          <div class="fake-input">رابط المقطع هنا...</div>
+          <div class="fake-btn">عرض</div>
+        </div>
+        <div class="video-mock">مساحة عرض الفيديو (16:9)</div>
+      </div>
+
+      <div class="box">
+        <strong>قسم الشات</strong>
+        <div class="chat-mock">
+          <div class="msgs-mock">
+            <div class="m-item m-peer">هلا والله، شغّل المقطع</div>
+            <div class="m-item m-me">تمام، الحين يبدأ معنا</div>
+          </div>
+          <div class="controls-row" style="margin-top:0;">
+            <div class="fake-input">اكتب رسالتك...</div>
+            <div class="fake-btn">إرسال</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const btns = document.querySelectorAll(".switcher button");
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.body.className = "";
+        const l = btn.dataset.layout;
+        if (l !== "1") document.body.classList.add("layout-" + l);
+      });
+    });
+  </script>
+</body>
+</html>
